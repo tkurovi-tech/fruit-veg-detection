@@ -3,7 +3,6 @@ from functools import lru_cache
 from pathlib import Path
 import cv2
 import numpy as np
-import gradio as gr
 from sklearn.cluster import KMeans
 from sklearn.datasets import load_digits
 from sklearn.decomposition import PCA
@@ -40,7 +39,17 @@ def edges(img, _):
     g = cv2.GaussianBlur(gray(img), (5, 5), 0)
     sobel = norm(cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)))
     lap = cv2.convertScaleAbs(cv2.Laplacian(g, cv2.CV_16S))
-    return np.hstack([sobel, lap, cv2.Canny(g, 80, 160)]), "Sobel | Laplacian | Canny"
+    kx = np.array([[-1, 0, 1]] * 3, np.float32)
+    prewitt = norm(cv2.magnitude(cv2.filter2D(g, cv2.CV_32F, kx), cv2.filter2D(g, cv2.CV_32F, kx.T)))
+    return np.hstack([sobel, prewitt, lap, cv2.Canny(g, 80, 160)]), "Sobel | Prewitt | Laplacian | Canny"
+
+def contour_count(img, _):
+    g = cv2.GaussianBlur(gray(img), (5, 5), 0)
+    e = cv2.morphologyEx(cv2.Canny(g, 50, 150), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    found = cv2.findContours(e, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+    found = [c for c in found if cv2.contourArea(c) > 0.002 * g.size]
+    out = cv2.drawContours(img.copy(), found, -1, (255, 0, 0), 3)
+    return out, f"Contour count: {len(found)}"
 
 def find_faces(img):
     cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
@@ -206,7 +215,8 @@ TASKS = {"1 Python/OpenCV basics": basics, "2 Image negative": negative, "3 Cont
          "4 Edge detection": edges, "5 Face detection and recognition": faces, "6 Gabor features": gabor,
          "7 Image retrieval (CBIR)": cbir, "8 Object detection": detect, "9 Particle swarm optimization": pso,
          "10 Pattern recognition": patterns, "11 Grad-CAM segmentation": gradcam,
-         "12 Digit and letter recognition": characters}
+         "12 Digit and letter recognition": characters,
+         "13 Contour counting (classical)": contour_count}
 
 def run(task, img, template):
     if img is None: return None, "Upload an image first."
@@ -214,6 +224,7 @@ def run(task, img, template):
     except Exception as e: return None, f"Error: {e}"
 
 if __name__ == "__main__":
+    import gradio as gr
     FACES.mkdir(exist_ok=True); GALLERY.mkdir(exist_ok=True)
     gr.Interface(run, [gr.Dropdown(list(TASKS), value=list(TASKS)[0], label="Task"),
                        gr.Image(label="Image", image_mode="RGB"),
