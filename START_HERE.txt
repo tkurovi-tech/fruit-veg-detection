@@ -1,0 +1,22 @@
+HARVEST    |    Fruit & vegetable detection
+Offline classroom edition    /    YOLO11n
+
+1. Extract the ZIP using Extract All.
+2. Open OPEN.html in a recent Chrome or Edge browser. Wait for CPU ready.
+3. Click Open video. Choose a short H.264 MP4 or VP8 WebM clip.
+4. Pause, seek or choose 0.5x speed to examine detections. Adjust confidence.
+5. Save frame exports a PNG. Save CSV exports the sampled predictions.
+   Save video replays the clip and records a silent WebM. Keep the tab visible.
+6. Photo and Camera also work. Choose Stop camera when finished.
+
+For a classroom presentation, use Model report to show the final test scores.
+The labels match the training data. Numbers and "anyio" are exported class
+names. Counts apply to a single analyzed frame. Repeated appearances do not
+represent separate items. CPU speed limits how often boxes update.
+
+No installation, internet connection or GPU is needed for OPEN.html.
+The original/FruitVeg_Demo.html file is the old photo-only version.
+You may also copy OPEN.html alone to another laptop to demonstrate it.
+
+For every-frame MP4 processing, code, model files and troubleshooting, see
+README.md. You do not need to run any Python script to present the demo.

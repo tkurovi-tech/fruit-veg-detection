@@ -1,0 +1,7 @@
+.lab/
+.cpu/
+.venv/
+faces/
+output/
+dist/
+__pycache__/

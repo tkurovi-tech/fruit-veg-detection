@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Harvest • Fruit &amp; vegetable detection</title>
+<style>@@STYLES@@</style><link rel="icon" href="data:,"></head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M17 14C9 8-1 16 4 29c2 5 6 9 14 7 8 2 12-2 14-7 5-13-5-21-13-15Z" fill="#18583d"/><path d="M18 12C18 5 24 1 32 2c-1 7-7 11-14 10" fill="#75ac48"/><path d="M16 12C16 7 12 4 7 5c1 5 4 7 9 7" fill="#18583d"/><path d="M10 24c0-3 1-5 4-6" stroke="#e1f4bb" stroke-width="2.5" fill="none"/></svg>Harvest</div>
+<div class="flex"><span id="status" class="status" role="status">Loading model</span><button id="reportBtn">Model report</button></div>
+</div></header>
+<main class="wrap">
+<div class="head">
+<div><h1>Fruit &amp; vegetable detection</h1><p>Open a photo, analyze a video or use the live camera.</p></div>
+<div class="act">
+<button id="camera" disabled><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Camera</button>
+<button id="open" disabled><svg viewBox="0 0 24 24"><path d="M3 16v4h18v-4M12 16V3M7 8l5-5 5 5"/></svg>Photo</button>
+<button id="openVideo" disabled class="primary"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg>Open video</button>
+</div></div>
+<div id="error" class="notice" role="alert" hidden></div>
+<div class="grid">
+<section class="panel picture" aria-label="Image preview">
+<div class="stage empty" id="stage">
+<div id="empty">
+<svg viewBox="0 0 120 100" aria-hidden="true">
+<path fill="#dce8d8" d="M12 85q50-11 96 0c-4 9-91 10-96 0"/>
+<path d="M17 31V17h14M86 17h17v14M103 66v14H88M33 80H17V66" stroke="#78a58b" stroke-width="3" fill="none"/>
+<path fill="#4e9557" d="M68 48q-8-16 8-25c15-8 19 13 13 18-6 6-5 14-4 21C70 78 61 64 68 48"/>
+<path d="M71 24q-9-1-12-12c7-1 14 2 12 12" fill="#316749"/>
+<path d="M74 24q2-10 11-12" stroke="#235840" stroke-width="3"/>
+<circle cx="43" cy="56" r="22" fill="#ed7851"/>
+<path d="M31 37l11 1q-2-10 2-12l2 12 10-3-7 7 5 5-11-4-10 5 4-7Z" fill="#21543c"/>
+<path d="M30 55q0-4 4-7" stroke="#ffc6a2" stroke-width="3.8"/>
+<circle cx="76" cy="66" r="17" fill="#f1b64b"/><path fill="#1a573f" d="M74 51q1-13 16-13c-2 10-9 14-16 13"/>
+</svg>
+<h2>Drop a photo or video here</h2><p>JPG, PNG, WebP · MP4, WebM</p>
+<button id="browse" disabled>Choose a file</button>
+</div>
+<canvas id="canvas" hidden></canvas><video id="video" hidden muted playsinline preload="auto"></video>
+</div>
+<div id="transport" hidden>
+<div class="controls"><button id="play" class="primary" disabled>Play</button><span id="clock">0:00</span>
+<input type="range" id="seek" aria-label="Video position" min="0" max="1" value="0" step="0.01"><span id="duration">0:00</span>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></div>
+<div class="cliptools"><span id="clipstatus" role="status">Ready</span><button id="csv" disabled>Save CSV</button><button id="record" disabled>Save video</button></div>
+<p class="hint" id="tip">Save video plays the clip from the start and records a silent WebM. Keep this tab open.</p>
+</div>
+<div class="foot"><span id="message" aria-live="polite">Waiting for a file</span><label><input type="checkbox" id="boxes" checked>Boxes</label><label><input type="checkbox" id="labels" checked>Labels</label><button id="clear" class="minor" disabled>Clear</button></div>
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,video/*" hidden></section>
+<aside class="panel">
+<div class="conf"><div class="pair"><label for="threshold">Confidence threshold</label><output id="percent">25%</output></div>
+<input type="range" min="5" max="95" value="25" step="1" id="threshold"><p>Raise the threshold to hide lower-scoring detections.</p></div>
+<div class="stat"><strong id="count">—</strong><div><h2 id="what">Objects detected</h2><p id="timing">CPU inference</p></div></div>
+<div id="results"><p class="hint">Detected classes and confidence scores will appear here.</p></div>
+<button id="save" disabled><svg viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12M7 10l5 5 5-5"/></svg>Save result</button>
+</aside>
+</div>
+<footer class="flex"><p>YOLO11n &nbsp;·&nbsp; <span id="classesN"></span> classes &nbsp;·&nbsp; 640 × 640 input &nbsp;·&nbsp; Offline CPU inference</p><p>Photos and videos stay on this device.</p></footer>
+</main>
+<dialog id="report">
+<div class="pair"><h2>Model report</h2><button class="minor" id="close">Close</button></div>
+<p>YOLO11n was trained on the fruit and vegetable dataset. This file runs the exported model locally with ONNX Runtime Web.</p>
+<h3>Held-out test results</h3><div id="metrics" class="metrics"></div>
+<p id="testnote">These scores come from the original test run. The slider only changes the boxes displayed on the current image.</p>
+<details><summary>Class IDs and labels</summary><p>Labels follow the original training order. A numeric label identifies a class. The percentage beside a box is the model's confidence.</p><div id="classes"></div></details>
+<details><summary>How detection works</summary><p>The browser resizes each image or video frame and adds padding to fit a 640 × 640 square. The detector predicts boxes and scores. For overlapping boxes of the same class, the higher score wins when overlap exceeds 70% IoU.</p>
+<p>Up to 300 boxes appear on each analyzed frame. The browser samples up to five frames per second as the CPU allows. Boxes remain visible until the next prediction. Counts describe one frame, so an object may appear many times in a video. A missed detection is possible even at a low threshold. Timing measures the model call on this computer.</p></details>
+<details><summary>Software credits</summary><p>Ultralytics YOLO11n • ONNX Runtime Web 1.22.0, Microsoft Corporation.</p><button id="license">Save software notices</button></details>
+</dialog>
+<script type="application/octet-stream" id="meta">@@META@@</script>
+<script type="application/octet-stream" id="wasm">@@WASM@@</script>
+<script type="application/octet-stream" id="glue">@@GLUE@@</script>
+<script type="application/octet-stream" id="runtime">@@ORT@@</script>
+<script type="application/octet-stream" id="worker">@@WORKER@@</script>
+<script type="application/octet-stream" id="model">@@MODEL@@</script>
+<script type="application/octet-stream" id="notices">@@NOTICES@@</script>
+<script>
+@@APPLICATION@@
+</script>
+</body></html>

@@ -1,0 +1,4 @@
+# Optional CPU inference from Python. OPEN.html requires no installation.
+numpy>=1.26,<3
+opencv-python>=4.10,<5
+onnxruntime>=1.22,<2
